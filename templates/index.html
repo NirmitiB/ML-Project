@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Iris AI | Flower Classification Dashboard</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+    <div class="dashboard">
+
+        <!-- HEADER -->
+        <header class="header">
+
+            <div class="brand">
+                <div class="logo">🌸</div>
+
+                <div>
+                    <h1>Iris AI</h1>
+                    <p>Machine Learning Dashboard</p>
+                </div>
+            </div>
+
+            <div class="status">
+                <span class="status-dot"></span>
+                Model Active
+            </div>
+
+        </header>
+
+
+        <!-- WELCOME BANNER -->
+        <section class="welcome">
+
+            <div>
+                <span class="welcome-tag">AI POWERED CLASSIFICATION</span>
+
+                <h2>Discover the World of Iris Flowers</h2>
+
+                <p>
+                    Predict flower species using Machine Learning
+                    and intelligent data analysis.
+                </p>
+            </div>
+
+            <div class="welcome-art">🌺</div>
+
+        </section>
+
+
+        <!-- MODEL STATISTICS -->
+        <section class="stats">
+
+            <div class="stat-card">
+                <div class="stat-top">
+                    <span>Model Accuracy</span>
+                    <span>🎯</span>
+                </div>
+                <h3>{{ metrics.accuracy }}%</h3>
+                <small>Test dataset performance</small>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-top">
+                    <span>Precision</span>
+                    <span>📊</span>
+                </div>
+                <h3>{{ metrics.precision }}%</h3>
+                <small>Macro average</small>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-top">
+                    <span>Recall</span>
+                    <span>🔍</span>
+                </div>
+                <h3>{{ metrics.recall }}%</h3>
+                <small>Macro average</small>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-top">
+                    <span>F1 Score</span>
+                    <span>🧠</span>
+                </div>
+                <h3>{{ metrics.f1_score }}%</h3>
+                <small>Macro average</small>
+            </div>
+
+        </section>
+
+
+        <!-- DATASET INFORMATION -->
+        <section class="dataset-info">
+
+            <div>
+                <span class="info-icon">📁</span>
+                <div>
+                    <small>Dataset Records</small>
+                    <h3>{{ metrics.total_samples }}</h3>
+                </div>
+            </div>
+
+            <div>
+                <span class="info-icon">⚙️</span>
+                <div>
+                    <small>Training Records</small>
+                    <h3>{{ metrics.training_samples }}</h3>
+                </div>
+            </div>
+
+            <div>
+                <span class="info-icon">🧪</span>
+                <div>
+                    <small>Testing Records</small>
+                    <h3>{{ metrics.testing_samples }}</h3>
+                </div>
+            </div>
+
+            <div>
+                <span class="info-icon">🤖</span>
+                <div>
+                    <small>ML Algorithm</small>
+                    <h3 class="algorithm">{{ metrics.algorithm }}</h3>
+                </div>
+            </div>
+
+        </section>
+
+
+        <!-- MAIN DASHBOARD -->
+        <section class="main-grid">
+
+
+            <!-- INPUT FORM -->
+            <div class="panel">
+
+                <div class="panel-heading">
+                    <div>
+                        <span class="section-label">PREDICTION INPUT</span>
+                        <h2>Flower Measurements</h2>
+                    </div>
+
+                    <span class="heading-icon">📐</span>
+                </div>
+
+                <p class="description">
+                    Enter all four measurements in centimeters.
+                </p>
+
+
+                <form action="{{ url_for('predict') }}" method="POST">
+
+                    <div class="form-grid">
+
+                        <div class="form-group">
+                            <label>Sepal Length (cm)</label>
+
+                            <input type="number" name="sepal_length" step="any" min="0.01" max="10"
+                                value="{{ values[0] if values else '' }}" placeholder="e.g. 5.1" required>
+                        </div>
+
+
+                        <div class="form-group">
+                            <label>Sepal Width (cm)</label>
+
+                            <input type="number" name="sepal_width" step="any" min="0.01" max="10"
+                                value="{{ values[1] if values else '' }}" placeholder="e.g. 3.5" required>
+                        </div>
+
+
+                        <div class="form-group">
+                            <label>Petal Length (cm)</label>
+
+                            <input type="number" name="petal_length" step="any" min="0.01" max="10"
+                                value="{{ values[2] if values else '' }}" placeholder="e.g. 1.4" required>
+                        </div>
+
+
+                        <div class="form-group">
+                            <label>Petal Width (cm)</label>
+
+                            <input type="number" name="petal_width" step="any" min="0.01" max="10"
+                                value="{{ values[3] if values else '' }}" placeholder="e.g. 0.2" required>
+                        </div>
+
+                    </div>
+
+
+                    <button type="submit" class="predict-btn">
+                        <span>✦</span> Predict Flower Species
+                    </button>
+
+                </form>
+
+
+                {% if error %}
+
+                <div class="error-message">
+                    ⚠️ {{ error }}
+                </div>
+
+                {% endif %}
+
+            </div>
+
+
+            <!-- PREDICTION RESULT -->
+            <div class="panel result-panel">
+
+                <span class="section-label">MODEL OUTPUT</span>
+
+                <h2>Prediction Result</h2>
+
+
+                {% if prediction %}
+
+                <div class="flower-display">
+
+                    <div class="flower-glow"></div>
+
+                    <div class="flower-illustration">
+                        {{ flower_icon }}
+                    </div>
+
+                    <span class="flower-caption">
+                        AI IDENTIFIED SPECIES
+                    </span>
+
+                </div>
+
+
+                <div class="result-name">
+                    {{ prediction }}
+                </div>
+
+                <p class="result-description">
+                    Flower species successfully identified.
+                </p>
+
+
+                <!-- CONFIDENCE -->
+                <div class="confidence-heading">
+                    <span>Prediction Confidence</span>
+                    <strong>{{ confidence }}%</strong>
+                </div>
+
+                <div class="progress-track confidence-track">
+                    <div class="progress-fill" style="width: {{ confidence }}%">
+                    </div>
+                </div>
+
+
+                <!-- PROBABILITIES -->
+                <h3 class="probability-title">
+                    Species Probability Distribution
+                </h3>
+
+                {% for item in probabilities %}
+
+                <div class="probability-item">
+
+                    <div class="probability-label">
+                        <span>{{ item.name }}</span>
+                        <strong>{{ item.probability }}%</strong>
+                    </div>
+
+                    <div class="progress-track small">
+                        <div class="progress-fill" style="width: {{ item.probability }}%">
+                        </div>
+                    </div>
+
+                </div>
+
+                {% endfor %}
+
+
+                {% else %}
+
+                <div class="empty-result">
+
+                    <div class="empty-flower">🌼</div>
+
+                    <h3>Ready to Predict</h3>
+
+                    <p>
+                        Enter your flower measurements
+                        and let the ML model identify
+                        the species.
+                    </p>
+
+                    <span class="ready-label">
+                        WAITING FOR INPUT
+                    </span>
+
+                </div>
+
+                {% endif %}
+
+            </div>
+
+        </section>
+
+
+        <!-- SPECIES INFORMATION -->
+        <section class="panel species-section">
+
+            <div class="section-heading">
+                <div>
+                    <span class="section-label">IRIS DATASET</span>
+                    <h2>Explore Flower Species</h2>
+                </div>
+
+                <span class="heading-icon">🌿</span>
+            </div>
+
+
+            <div class="species-grid">
+
+                <div class="species-card setosa">
+                    <div class="species-art">🌸</div>
+                    <h3>Iris Setosa</h3>
+                    <p>Species Class 0</p>
+                    <span class="species-tag">SETOSA</span>
+                </div>
+
+
+                <div class="species-card versicolor">
+                    <div class="species-art">🌺</div>
+                    <h3>Iris Versicolor</h3>
+                    <p>Species Class 1</p>
+                    <span class="species-tag">VERSICOLOR</span>
+                </div>
+
+
+                <div class="species-card virginica">
+                    <div class="species-art">🌷</div>
+                    <h3>Iris Virginica</h3>
+                    <p>Species Class 2</p>
+                    <span class="species-tag">VIRGINICA</span>
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- HISTORY -->
+        <section class="panel history-section">
+
+            <div class="panel-heading">
+
+                <div>
+                    <span class="section-label">RECENT ACTIVITY</span>
+                    <h2>Prediction History</h2>
+                </div>
+
+                <form action="{{ url_for('clear_history') }}" method="POST">
+
+                    <button type="submit" class="clear-btn">
+                        Clear History
+                    </button>
+
+                </form>
+
+            </div>
+
+
+            {% if history %}
+
+            <div class="table-wrapper">
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>Flower Species</th>
+                            <th>Confidence</th>
+                            <th>Measurements</th>
+                            <th>Date & Time</th>
+                        </tr>
+                    </thead>
+
+
+                    <tbody>
+
+                        {% for item in history %}
+
+                        <tr>
+
+                            <td>
+                                <strong>{{ item.species }}</strong>
+                            </td>
+
+                            <td>
+                                <span class="confidence-badge">
+                                    {{ item.confidence }}%
+                                </span>
+                            </td>
+
+                            <td>
+                                {{ item.measurements | join(', ') }}
+                            </td>
+
+                            <td>{{ item.date }}</td>
+
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            {% else %}
+
+            <div class="empty-history">
+                <span>📋</span>
+                <p>No predictions yet. Your recent results will appear here.</p>
+            </div>
+
+            {% endif %}
+
+        </section>
+
+
+        <!-- FOOTER -->
+        <footer class="footer">
+
+            <div class="footer-logo">🌸 Iris AI</div>
+
+            <p>
+                Built with Python · Pandas · NumPy ·
+                Scikit-learn · Flask
+            </p>
+
+            <small>
+                Machine Learning Classification Project
+            </small>
+
+        </footer>
+
+    </div>
+
+</body>
+
+</html>

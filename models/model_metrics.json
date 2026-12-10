@@ -1,0 +1,10 @@
+{
+    "accuracy": 93.33,
+    "precision": 93.33,
+    "recall": 93.33,
+    "f1_score": 93.33,
+    "total_samples": 150,
+    "training_samples": 120,
+    "testing_samples": 30,
+    "algorithm": "Logistic Regression"
+}
