@@ -1,7 +1,6 @@
+Flask
+gunicorn
 numpy
 pandas
 scikit-learn
-flask
-joblib
-matplotlib
-seaborn 
+Pillow
